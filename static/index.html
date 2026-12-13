@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Job Portal</title>
-<link rel="icon" href="icon.svg?v=11" type="image/svg+xml">
+<link rel="icon" href="icon.svg?v=20" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
 
 <!-- SIDEBAR -->
 <aside class="sidebar">
   <div class="brand">
-    <img src="icon.svg?v=11" alt="" class="logo">
+    <img src="icon.svg?v=20" alt="" class="logo">
     <span>My Job Portal</span>
   </div>
   <nav class="nav">
@@ -24,11 +24,15 @@
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Analyze a Job</button>
     <button class="nav-item" data-view="resume">
       <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>My Resume</button>
+    <button class="nav-item" data-view="contacts">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>HR Contacts<span class="count" id="contacts-count"></span></button>
+    <button class="nav-item" data-view="memory">
+      <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6c0 2.2 1.2 3.6 2.3 4.7.8.8 1.2 1.6 1.2 2.6V18h5v-1.7c0-1 .4-1.8 1.2-2.6C16.8 12.6 18 11.2 18 9a6 6 0 0 0-6-6z"/><path d="M10 21h4"/></svg>Memory &amp; settings<span class="count" id="memory-count"></span></button>
   </nav>
   <div class="side-label">Applications</div>
   <nav class="nav status-nav" id="status-nav"></nav>
   <div class="side-tip">
-    <b>💡 Pro tip</b>
+    <b>⚡ Power move</b>
     <p>Tailor every CV to the role. Generic CVs get ghosted; tailored ones get callbacks.</p>
   </div>
 </aside>
@@ -53,9 +57,9 @@
             <span class="hero-date" id="hero-date"></span>
             <h1 id="hero-hello">Hi there!</h1>
             <p>Your job hunt, at a glance.</p>
-            <p class="tagline">✨ Tailored applications. More callbacks.</p>
+            <p class="tagline">⚡ Prince-level focus. Elite-level results.</p>
           </div>
-          <p class="hero-word" aria-hidden="true">GET<br>HIRED</p>
+          <p class="hero-word" aria-hidden="true">POWER<br>UP</p>
           <div class="aura" aria-hidden="true"></div>
           <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span>
         </div>
@@ -72,39 +76,11 @@
           <select id="filter-status"><option value="">All statuses</option></select>
         </div>
         <div id="apps-grid" class="job-grid"></div>
-        <p id="apps-empty" class="empty">No jobs yet. Analyze your first one ✨</p>
+        <p id="apps-empty" class="empty">No jobs yet. Time to power up ⚡</p>
       </div>
 
       <aside class="dash-side">
-        <div class="art-card" aria-hidden="true">
-          <svg viewBox="0 0 300 220" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3ff"/><stop offset=".45" stop-color="#2a8fe0"/><stop offset="1" stop-color="#1d3fa6"/></linearGradient>
-              <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d99a14"/></linearGradient>
-              <linearGradient id="doc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3f3ff"/></linearGradient>
-            </defs>
-            <circle cx="240" cy="48" r="70" fill="#ffffff" opacity=".45"/>
-            <circle cx="40" cy="200" r="60" fill="#ffffff" opacity=".35"/>
-            <g>
-              <rect class="rise" x="44" y="132" width="26" height="58" rx="7" fill="url(#bar)" opacity=".75"/>
-              <rect class="rise" x="80" y="108" width="26" height="82" rx="7" fill="url(#bar)" opacity=".85"/>
-              <rect class="rise" x="116" y="84" width="26" height="106" rx="7" fill="url(#bar)"/>
-              <rect class="rise" x="152" y="56" width="26" height="134" rx="7" fill="url(#gold)"/>
-            </g>
-            <path d="M40 150 L93 118 L129 98 L180 46" fill="none" stroke="#0f2460" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7"/>
-            <g transform="translate(196 74) rotate(6)">
-              <rect width="72" height="92" rx="10" fill="url(#doc)" stroke="#bfe3fb" stroke-width="1.5"/>
-              <rect x="12" y="14" width="30" height="6" rx="3" fill="#1d3fa6"/>
-              <rect x="12" y="28" width="48" height="4" rx="2" fill="#b9dcf5"/>
-              <rect x="12" y="38" width="42" height="4" rx="2" fill="#b9dcf5"/>
-              <rect x="12" y="48" width="46" height="4" rx="2" fill="#b9dcf5"/>
-              <circle cx="52" cy="74" r="13" fill="#16a34a"/>
-              <path d="M46 74l4 4 8-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            </g>
-            <path d="M232 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#e8b93e"/>
-            <path d="M60 60l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#3fb6f2"/>
-          </svg>
-        </div>
+        <div class="vegeta-card" aria-hidden="true"><img src="watermark.jpg?v=20" alt="" onerror="this.parentElement.remove()"></div>
         <div class="profile-card">
           <div class="profile-top">
             <div class="profile-avatar" id="profile-avatar">JP</div>
@@ -112,7 +88,7 @@
             <span id="profile-sub">Add your resume to begin</span>
           </div>
           <div class="profile-body">
-            <div class="meter-row"><span>Average resume fit</span><b id="k-fit">–</b></div>
+            <div class="meter-row"><span>⚡ Power level · avg fit</span><b id="k-fit">–</b></div>
             <div class="meter"><i id="fit-bar"></i></div>
             <div class="meter-row"><span>Average interview chance</span><b id="k-chance">–</b></div>
             <div class="meter"><i id="chance-bar"></i></div>
@@ -153,6 +129,24 @@
     <div id="result" class="hidden"></div>
   </section>
 
+  <!-- CONTACTS -->
+  <section id="view-contacts" class="view">
+    <div class="page-head"><h1>HR contacts</h1><p>Recruiter emails and phone numbers found in your job ads, plus any you add. Reach out from here.</p></div>
+    <div class="card">
+      <div class="card-head">
+        <h2><span id="contacts-total">0</span> contacts</h2>
+        <select id="contacts-filter">
+          <option value="">All</option>
+          <option value="todo">Not contacted yet</option>
+          <option value="done">Contacted</option>
+        </select>
+      </div>
+      <p class="hint">Messages open in your own email app or WhatsApp, and nothing is sent automatically. To write a tailored outreach email, open the job.</p>
+      <div id="contacts-list" class="contact-list"></div>
+      <p id="contacts-empty" class="empty hidden">No contacts yet. When a job ad includes an email or phone number, it shows up here. You can also add one in a job's details.</p>
+    </div>
+  </section>
+
   <!-- RESUME -->
   <section id="view-resume" class="view">
     <div class="page-head"><h1>My resume</h1><p>Saved only on this computer and used for every analysis.</p></div>
@@ -163,6 +157,44 @@
       </div>
       <textarea id="resume-text" rows="24" placeholder="Paste your resume here…"></textarea>
       <div class="row end"><span class="muted">Check the text after uploading: tables and columns sometimes come out in a different order.</span><button id="btn-save-resume" class="btn primary big">💾 Save resume</button></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>🤖 ATS file check</h2>
+        <div><button id="btn-ats" class="btn small">🔍 Check my uploaded file</button> <button id="btn-ats-delete" class="btn small ghost">🗑️ Forget the file</button></div></div>
+      <p class="hint">When you upload a PDF or Word resume, the original file is kept on this computer so its layout can be checked (columns, tables, headers, scanned pages, what a parser can extract). Nothing is sent to an AI for this check.</p>
+      <div id="ats-result"></div>
+    </div>
+  </section>
+
+  <!-- MEMORY & SETTINGS -->
+  <section id="view-memory" class="view">
+    <div class="page-head"><h1>Memory &amp; settings</h1><p>What Vegeta remembers about you, which AI agents run, and what each one receives. Everything here is stored only on this computer.</p></div>
+    <div class="card" id="agents-card"></div>
+    <div class="card">
+      <div class="card-head"><h2>🧠 Your facts</h2>
+        <div class="row tight">
+          <label class="switch"><input type="checkbox" id="memory-enabled"> Use memory in new analyses</label>
+          <a class="btn small" href="/api/memory/export" download>⬇️ Export</a>
+          <button class="btn small ghost" id="btn-memory-clear">🗑️ Delete all memory</button></div></div>
+      <p class="hint">Only <b>approved</b> facts are used, and only those relevant to the job being analysed. Suggestions from your resume wait here until you approve them. Job requirements are never saved as your skills.</p>
+      <div id="facts-pending"></div>
+      <div id="facts-approved"></div>
+      <form class="fact-add">
+        <select name="category"></select>
+        <input name="value" placeholder="e.g. German B2 (Goethe certificate) · Power BI · Prefer hybrid in Berlin" required maxlength="300">
+        <input name="evidence" placeholder="Evidence / source (optional)" maxlength="500">
+        <button class="btn small primary" type="submit">＋ Add approved fact</button>
+      </form>
+      <div id="facts-other"></div>
+    </div>
+    <div class="card">
+      <h2>💬 Your feedback on AI suggestions</h2>
+      <p class="hint">Your corrections and choices about AI suggestions. Tick “Keep as preference” to have future CVs follow it.</p>
+      <div id="feedback-list"></div>
+    </div>
+    <div class="card">
+      <h2>📈 Outcome insights</h2>
+      <div id="insights"></div>
     </div>
   </section>
 </div>
@@ -178,6 +210,6 @@
 <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-text">Working…</p></div>
 <div id="toast" class="toast hidden"></div>
 
-<script src="app.js?v=11"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

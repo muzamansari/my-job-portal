@@ -11,6 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import ai
+import openai_agent
 import server
 
 RESUME = "Jane Doe · jane@example.com\nData Analyst with 3 years of SQL, Python and Power BI experience. " * 3
@@ -27,9 +28,82 @@ ANALYSIS = {
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setattr(ai, "ask", lambda system, prompt, schema, effort="medium":
-                        ANALYSIS if schema is ai.ANALYSIS_SCHEMA else {"cv": "# Jane Doe", "cover_letter": "Dear Hiring Manager", "notes": ["n"]})
-    return TestClient(server.app)
+    # Analysis comes from the OpenAI agent, writing from the Anthropic agent; both mocked.
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-real")
+    def fake_openai(instructions, prompt, schema, name, max_output_tokens=None):
+        if name != "job_analysis":  # the CV check isn't part of these tests; documents must still save
+            raise openai_agent.AgentError("not mocked here")
+        return dict(ANALYSIS)
+    monkeypatch.setattr(openai_agent, "ask", fake_openai)
+    server.init_db()
+    server.set_setting("openai_consent", "1")
+
+    def fake_ask(system, prompt, schema, effort="medium"):
+        if schema is ai.OUTREACH_SCHEMA:
+            fake_ask.last_prompt = prompt
+            return {"subject": "Data Analyst role", "email": "Dear Priya,\n\nHello.", "short_message": "Hi Priya!"}
+        return {"cv": "# Jane Doe", "cover_letter": "Dear Hiring Manager", "notes": ["n"]}
+    monkeypatch.setattr(ai, "ask", fake_ask)
+    client = TestClient(server.app)
+    client.fake_ask = fake_ask
+    return client
+
+
+def test_extract_contacts():
+    jd = """Data Analyst at Acme. Salary 50000-60000 per year, job ID 2024123456.
+    Send your CV to Priya.Sharma@Acme.com or careers@acme.com. Questions? Call +91 98765 43210
+    or WhatsApp: 98765 12345. Office phone (020) 2345-6789. Experience 2021 - 2023.
+    Apply again: priya.sharma@acme.com"""
+    found = server.extract_contacts(jd)
+    emails = [c["value"] for c in found if c["kind"] == "email"]
+    phones = [c["value"] for c in found if c["kind"] == "phone"]
+    assert emails == ["priya.sharma@acme.com", "careers@acme.com"]  # lower-cased, no duplicates
+    assert phones == ["+91 98765 43210", "98765 12345", "(020) 2345-6789"]  # salary, ID and years skipped
+    assert all(c["source"] == "job" for c in found)
+
+
+def test_contacts_and_outreach(client):
+    client.put("/api/resume", json={"text": RESUME})
+    jd = JD + " Contact our recruiter at hr@acme.com or call +49 30 1234567."
+    app = client.post("/api/analyze", json={"job_description": jd}).json()
+    assert [c["value"] for c in app["contacts"]] == ["hr@acme.com", "+49 30 1234567"]
+    listed = client.get("/api/applications").json()
+    assert listed[0]["contacts"] and "outreach" not in listed[0]
+
+    contacts = app["contacts"] + [{"kind": "email", "value": "Priya@Example.com", "name": "Priya", "source": "manual"}]
+    updated = client.patch(f"/api/applications/{app['id']}", json={"contacts": contacts}).json()
+    assert updated["contacts"][-1] == {"kind": "email", "value": "priya@example.com", "name": "Priya", "source": "manual"}
+    bad = client.patch(f"/api/applications/{app['id']}", json={"contacts": [{"kind": "email", "value": "not-an-email"}]})
+    assert bad.status_code == 400
+    bad = client.patch(f"/api/applications/{app['id']}", json={"contacts": [{"kind": "phone", "value": "call me"}]})
+    assert bad.status_code == 400
+
+    out = client.post(f"/api/applications/{app['id']}/outreach", json={"contact_name": "Priya"}).json()
+    assert out["outreach"]["subject"] == "Data Analyst role"
+    assert "Contact name: Priya" in client.fake_ask.last_prompt
+    done = client.patch(f"/api/applications/{app['id']}", json={"contacted_on": "2026-11-25"}).json()
+    assert done["contacted_on"] == "2026-11-25"
+    edited = {"subject": "My subject", "email": "My edited email", "short_message": "Hi"}
+    assert client.patch(f"/api/applications/{app['id']}", json={"outreach": edited}).json()["outreach"] == {**edited, "follow_up": ""}
+
+
+def test_old_database_gets_contact_columns(tmp_path, monkeypatch):
+    import sqlite3
+    old = tmp_path / "jobportal.db"
+    conn = sqlite3.connect(old)
+    conn.executescript("""create table settings (key text primary key, value text not null);
+        create table applications (id integer primary key, title text not null default '', company text not null default '',
+        location text not null default '', url text not null default '', job_description text not null, fit_score integer,
+        interview_chance integer, analysis text, cv text not null default '', cover_letter text not null default '',
+        doc_notes text not null default '[]', status text not null default 'Saved', applied_on text not null default '',
+        notes text not null default '', created_at real not null, updated_at real not null);
+        insert into applications (job_description, created_at, updated_at) values ('Email jobs@old.com to apply.', 1, 1);""")
+    conn.commit(); conn.close()
+    monkeypatch.setattr(server, "STORAGE", tmp_path)
+    monkeypatch.setattr(server, "DB_PATH", old)
+    server.init_db()
+    row = server.row_to_app(server.load_app(1))
+    assert row["contacts"][0]["value"] == "jobs@old.com" and row["contacted_on"] == "" and row["outreach"] is None
 
 
 def test_analyze_needs_resume(client):

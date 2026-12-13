@@ -1,10 +1,15 @@
-# Your resume and applications stay on your computer (includes demo/storage/)
+# Your resume and applications stay on this computer
 storage/
+
+# Personal watermark picture (not your artwork, so keep it out of git)
+static/watermark.jpg
+
+# Your API keys and other secrets (copy .env.example to .env)
+.env
+.env.*
+!.env.example
 
 # Python
 .venv/
 __pycache__/
 .pytest_cache/
-
-# Secrets
-.env
